@@ -22,8 +22,8 @@ case "${KERNEL_VARIANT}" in
   stock) ;;
   planck)
     mapfile -t patch_files < <(find "${PATCH_DIR}" -maxdepth 1 -type f \
-      -name '000[1-4]-*.patch' -print | LC_ALL=C sort)
-    [[ ${#patch_files[@]} -eq 4 ]] || die 'Planck 补丁系列不完整'
+      -name '00[0-9][0-9]-*.patch' -print | LC_ALL=C sort)
+    [[ ${#patch_files[@]} -eq 7 ]] || die 'Planck 补丁系列不完整'
     for patch_file in "${patch_files[@]}"; do
       log "应用内核补丁：$(basename -- "${patch_file}")"
       apply_patch_once "${KERNEL_DIR}" "${patch_file}"
@@ -153,7 +153,8 @@ if [[ ${KERNEL_VARIANT} == planck ]]; then
     'CONFIG_BATTERY_HUAWEI_PLANCK=m' \
     'CONFIG_UCSI_HUAWEI_PLANCK=m' \
     'CONFIG_AUXILIARY_BUS=y' \
-    'CONFIG_DRM_AUX_HPD_BRIDGE=m'; do
+    'CONFIG_DRM_AUX_HPD_BRIDGE=m' \
+    'CONFIG_I2C_HID_OF_GOODIX=m'; do
     grep -Fxq "${setting}" "${BUILD_DIR}/.config" || \
       die "Planck 内核配置未满足：${setting}"
   done

@@ -4,3 +4,4 @@
 /.transfer/
 /downloads/
 *.part
+__pycache__/

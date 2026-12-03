@@ -7,7 +7,7 @@
 | 内核变体 | 内容 |
 |---|---|
 | `stock` | 纯上游 7.3.5 内核与设备树 |
-| `planck` | 应用 `analysis/bios-1.16/patches/` 中的 EC/电池/UCSI 四补丁，并启用 Planck EC、电池、背光、Lid 与 USB-C UCSI 驱动 |
+| `planck` | 应用 `analysis/bios-1.16/patches/` 中的 EC/电池/UCSI/触摸屏/USB 挂起/EC 背光七补丁，并启用 Planck EC、电池、背光、Lid、USB-C UCSI 与 Goodix 触摸屏驱动 |
 
 ## 构建产物
 

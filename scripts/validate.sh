@@ -67,6 +67,10 @@ grep -Fq 'analysis/bios-1.16/patches' "${REPO_ROOT}/scripts/build-kernel.sh" || 
   fail 'build-kernel 未引用 Planck 补丁目录'
 grep -Fq 'apply_patch_once' "${REPO_ROOT}/scripts/build-kernel.sh" || \
   fail 'build-kernel 未应用 Planck 补丁'
+planck_patch_count="$(find "${REPO_ROOT}/analysis/bios-1.16/patches" -maxdepth 1 \
+  -type f -name '00[0-9][0-9]-*.patch' | wc -l)"
+[[ ${planck_patch_count} -eq 7 ]] || \
+  fail "Planck 补丁系列应为 7 个，实际 ${planck_patch_count}"
 grep -Fq 'kernel.planck.fragment' "${REPO_ROOT}/scripts/build-kernel.sh" || \
   fail 'build-kernel 未合并 Planck 内核配置'
 
