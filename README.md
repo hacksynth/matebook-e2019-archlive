@@ -2,17 +2,17 @@
 
 > **实验性、非官方项目，可能无法启动。** 目标设备为 Snapdragon 850 / AArch64 的 HUAWEI MateBook E 2019（PAK-AL09）。当前已经完成一次真机检测，结果见下文；新增镜像仍应回归测试。请勿把本项目作为唯一生产系统或恢复手段。
 
-本项目在 Ubuntu x86_64 环境中交叉编译 Linux stable 内核，并基于 Arch Linux ARM Generic AArch64 rootfs 构建可启动的 Live 介质。当前配置使用 Linux stable **v7.3.5**，同时生成两个内核变体：
+本项目在 Ubuntu x86_64 环境中交叉编译 Linux stable 内核，并基于 Arch Linux ARM Generic AArch64 rootfs 构建可启动的 Live 介质。当前配置使用 Linux stable **v7.3.10**，同时生成两个内核变体：
 
 | 内核变体 | 内容 |
 |---|---|
-| `stock` | 纯上游 7.3.5 内核与设备树 |
+| `stock` | 纯上游 7.3.10 内核与设备树 |
 | `planck` | 应用 `analysis/bios-1.16/patches/` 中的 EC/电池/UCSI/触摸屏/USB 挂起/EC 背光七补丁，并启用 Planck EC、电池、背光、Lid、USB-C UCSI 与 Goodix 触摸屏驱动 |
 
 ## 构建产物
 
 每个内核变体都会生成四个桌面 flavor，因此完整 CI 共生成八个组合。文件名格式为
-`matebook-e2019-archlive-7.3.5-<stock|planck>[-<desktop>]`：
+`matebook-e2019-archlive-7.3.10-<stock|planck>[-<desktop>]`：
 
 | flavor | 产物 | 桌面 |
 |---|---|---|
@@ -208,7 +208,7 @@ AA64_EFI_PATH=.work/planck/boot/BOOTAA64.EFI KERNEL_VARIANT=planck \
 
 ```bash
 sha256sum --check SHA256SUMS-planck
-zstd -dc matebook-e2019-archlive-7.3.5-planck.img.zst \
+zstd -dc matebook-e2019-archlive-7.3.10-planck.img.zst \
   | sudo dd of=/dev/sdX bs=16M status=progress conv=fsync
 sync
 ```

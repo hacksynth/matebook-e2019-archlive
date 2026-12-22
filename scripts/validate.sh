@@ -53,7 +53,7 @@ fi
 
 [[ ${LINUX_COMMIT} =~ ^[0-9a-f]{40}$ ]] || fail 'LINUX_COMMIT 不是完整 SHA-1'
 [[ ${ALARM_BUILD_KEY_FINGERPRINT} =~ ^[0-9A-F]{40}$ ]] || fail 'ALARM 构建密钥不是完整指纹'
-[[ ${LINUX_REF} == v7.3.5 ]] || fail 'LINUX_REF 不是预期的稳定版 tag v7.3.5'
+[[ ${LINUX_REF} == v7.3.10 ]] || fail 'LINUX_REF 不是预期的稳定版 tag v7.3.10'
 [[ ${LINUX_MIRROR} == *git.kernel.org* ]] || fail '缺少 kernel.org 回退镜像'
 grep -Fq 'LINUX_MIRROR' "${REPO_ROOT}/scripts/fetch-sources.sh" || \
   fail 'fetch-sources 未实现内核镜像回退'
