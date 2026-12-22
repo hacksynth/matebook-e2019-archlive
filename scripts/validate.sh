@@ -54,6 +54,11 @@ fi
 [[ ${LINUX_COMMIT} =~ ^[0-9a-f]{40}$ ]] || fail 'LINUX_COMMIT 不是完整 SHA-1'
 [[ ${ALARM_BUILD_KEY_FINGERPRINT} =~ ^[0-9A-F]{40}$ ]] || fail 'ALARM 构建密钥不是完整指纹'
 [[ ${LINUX_REF} == v7.3.10 ]] || fail 'LINUX_REF 不是预期的稳定版 tag v7.3.10'
+[[ ${LINUX_LTS_COMMIT} =~ ^[0-9a-f]{40}$ ]] || fail 'LINUX_LTS_COMMIT 不是完整 SHA-1'
+[[ ${LINUX_LTS_REF} == v6.18.70 ]] || fail 'LINUX_LTS_REF 不是预期的 LTS tag v6.18.70'
+lts_patch_count="$(find "${REPO_ROOT}/analysis/bios-1.16/patches/lts-6.18" -maxdepth 1 \
+  -type f -name '00[0-9][0-9]-*.patch' | wc -l)"
+[[ ${lts_patch_count} -eq 8 ]] || fail "LTS 补丁系列应为 8 个，实际 ${lts_patch_count}"
 [[ ${LINUX_MIRROR} == *git.kernel.org* ]] || fail '缺少 kernel.org 回退镜像'
 grep -Fq 'LINUX_MIRROR' "${REPO_ROOT}/scripts/fetch-sources.sh" || \
   fail 'fetch-sources 未实现内核镜像回退'
@@ -114,6 +119,10 @@ grep -Fq 'for flavor in minimal kde gnome xfce' \
   fail 'workflow 未同时构建 minimal、kde、gnome 与 xfce flavor'
 grep -Fq 'kernel_variant: [stock, planck]' "${REPO_ROOT}/.github/workflows/build.yml" || \
   fail 'workflow 未同时构建 stock 与 planck 内核'
+grep -Fq 'kernel_line: [stable, lts]' "${REPO_ROOT}/.github/workflows/build.yml" || \
+  fail 'workflow 未同时构建 stable 与 LTS 内核线'
+grep -Fq 'KERNEL_LINE,KERNEL_VARIANT' "${REPO_ROOT}/.github/workflows/build.yml" || \
+  fail 'workflow 未把内核线传入构建'
 grep -Fq 'matrix.kernel_variant' "${REPO_ROOT}/.github/workflows/build.yml" || \
   fail 'workflow 未把内核变体传入构建和缓存键'
 grep -Fq 'LIVE_FLAVOR=' "${REPO_ROOT}/.github/workflows/build.yml" || \

@@ -18,19 +18,25 @@ PATCH_DIR="${REPO_ROOT}/analysis/bios-1.16/patches"
 
 kernel_fragments=("${CONFIG_DIR}/kernel.fragment")
 patch_files=()
-case "${KERNEL_VARIANT}" in
-  stock) ;;
-  planck)
-    mapfile -t patch_files < <(find "${PATCH_DIR}" -maxdepth 1 -type f \
-      -name '00[0-9][0-9]-*.patch' -print | LC_ALL=C sort)
-    [[ ${#patch_files[@]} -eq 7 ]] || die 'Planck 补丁系列不完整'
-    for patch_file in "${patch_files[@]}"; do
-      log "应用内核补丁：$(basename -- "${patch_file}")"
-      apply_patch_once "${KERNEL_DIR}" "${patch_file}"
-    done
-    kernel_fragments+=("${CONFIG_DIR}/kernel.planck.fragment")
-    ;;
-esac
+# LTS 线使用在 6.18 上重新生成的补丁：0000 回移设备树（stock/planck 都需要），
+# 0001-0007 与 stable 系列一一对应。
+if [[ ${KERNEL_LINE} == lts ]]; then
+  PATCH_DIR="${PATCH_DIR}/lts-6.18"
+  backport_patch="${PATCH_DIR}/0000-arm64-dts-qcom-backport-huawei-matebook-e-2019.patch"
+  [[ -s ${backport_patch} ]] || die 'LTS 设备树回移补丁缺失'
+  patch_files+=("${backport_patch}")
+fi
+if [[ ${KERNEL_VARIANT} == planck ]]; then
+  mapfile -t planck_patches < <(find "${PATCH_DIR}" -maxdepth 1 -type f \
+    -name '00[0-9][1-9]-*.patch' -print | LC_ALL=C sort)
+  [[ ${#planck_patches[@]} -eq 7 ]] || die 'Planck 补丁系列不完整'
+  patch_files+=("${planck_patches[@]}")
+  kernel_fragments+=("${CONFIG_DIR}/kernel.planck.fragment")
+fi
+for patch_file in "${patch_files[@]}"; do
+  log "应用内核补丁：$(basename -- "${patch_file}")"
+  apply_patch_once "${KERNEL_DIR}" "${patch_file}"
+done
 
 # 上游设备树必须仍与当前 PAK-AL09 基线一致。这样上游改树后会在耗时编译前失败关闭。
 device_dts_source="${KERNEL_DIR}/arch/arm64/boot/dts/${DEVICE_DTB%.dtb}.dts"
@@ -55,7 +61,7 @@ kernel_cache_root="${KERNEL_CACHE_DIR:-${CACHE_DIR}/kernel-cache}"
 cache_inputs=("${CONFIG_DIR}/versions.env" "${CONFIG_DIR}/device.env"
   "${kernel_fragments[@]}" "${SCRIPT_DIR}/build-kernel.sh"
   "${SCRIPT_DIR}/fetch-sources.sh" "${patch_files[@]}")
-kernel_cache_key="$({ printf 'KERNEL_VARIANT=%s\n' "${KERNEL_VARIANT}"
+kernel_cache_key="$({ printf 'KERNEL_LINE=%s KERNEL_VARIANT=%s\n' "${KERNEL_LINE}" "${KERNEL_VARIANT}"
   sha256sum "${cache_inputs[@]}"; } | sha256sum | awk '{print $1}')"
 kernel_cache_dir="${kernel_cache_root}/${kernel_cache_key}"
 
@@ -189,4 +195,4 @@ elif find "${module_root}" -type f \
   die 'stock 内核意外包含 Planck 模块'
 fi
 store_kernel_cache "${kernel_release}"
-log "内核构建完成：${kernel_release}（variant=${KERNEL_VARIANT}）"
+log "内核构建完成：${kernel_release}（line=${KERNEL_LINE}, variant=${KERNEL_VARIANT}）"
