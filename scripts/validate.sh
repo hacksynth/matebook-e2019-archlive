@@ -220,6 +220,9 @@ grep -Fq 'planck-bt-address.service' "${REPO_ROOT}/scripts/prepare-rootfs.sh" ||
 grep -Fq 'systemctl enable bluetooth.service planck-bt-address.service' \
   "${REPO_ROOT}/scripts/prepare-rootfs.sh" || \
   fail 'Live rootfs does not enable Bluetooth address configuration'
+grep -Fxq 'systemctl enable sshd.service' \
+  "${REPO_ROOT}/scripts/prepare-rootfs.sh" || \
+  fail 'Live rootfs does not enable sshd by default'
 grep -Fq 'ExecStart=/usr/local/sbin/start-qcom-mss' \
   "${CONFIG_DIR}/qcom-mss.service" || \
   fail 'qcom-mss service does not start the modem remoteproc'

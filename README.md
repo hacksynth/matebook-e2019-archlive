@@ -213,7 +213,7 @@ zstd -dc matebook-e2019-archlive-7.3.5-planck.img.zst \
 sync
 ```
 
-写入前备份内部存储与恢复资料，并在设备固件设置中关闭 Secure Boot，选择 USB 的 AA64 UEFI 启动项。Live 用户为 `live`，密码为 `live`，wheel/sudo 无密码；root 密码锁定，`sshd` 默认禁用。该弱密码只适合临时、受控的 Live 环境。系统默认不安装到内部 UFS，但 root 用户仍可手动破坏磁盘。
+写入前备份内部存储与恢复资料，并在设备固件设置中关闭 Secure Boot，选择 USB 的 AA64 UEFI 启动项。Live 用户为 `live`，密码为 `live`，wheel/sudo 无密码；root 密码锁定，`sshd` 默认开机自启（可用 `ssh live@<IP>` 登录）。该弱密码只适合临时、受控的 Live 环境，请勿在不受信任的网络中启动。系统默认不安装到内部 UFS，但 root 用户仍可手动破坏磁盘。
 
 ## 已知风险与许可
 

@@ -144,7 +144,8 @@ chmod 0440 /etc/sudoers.d/10-live
 
 systemctl enable NetworkManager.service
 systemctl enable bluetooth.service planck-bt-address.service
-systemctl disable sshd.service >/dev/null 2>&1 || true
+# Live 环境默认开启 sshd，便于无显示/无输入时远程调试；主机密钥由 sshdgenkeys 首次启动时生成。
+systemctl enable sshd.service
 case "${live_desktop}" in
   kde)
     systemctl enable sddm.service
