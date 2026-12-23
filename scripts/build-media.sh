@@ -49,6 +49,7 @@ case "${LIVE_DESKTOP}" in
   xfce) desktop_desc="XFCE（lightdm 自动登录 live）" ;;
   minimal) desktop_desc="文本控制台（multi-user）" ;;
 esac
+# shellcheck disable=SC2153 # LINUX_REPO 来自 versions.env，不是 LINUX_REF 的拼写错误。
 cat >"${ISO_ROOT}/BUILD-INFO.txt" <<BUILD_INFO
 介质：${DEVICE_VENDOR} ${DEVICE_PRODUCT} ${DEVICE_MODEL} Arch Linux ARM Live
 桌面：${desktop_desc}

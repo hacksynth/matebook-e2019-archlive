@@ -1,8 +1,8 @@
 diff --git a/arch/arm64/boot/dts/qcom/sdm850-huawei-matebook-e-2019.dts b/arch/arm64/boot/dts/qcom/sdm850-huawei-matebook-e-2019.dts
-index 1a436e0ac..96d3451da 100644
+index b6ea22ad7..5b6e9f63b 100644
 --- a/arch/arm64/boot/dts/qcom/sdm850-huawei-matebook-e-2019.dts
 +++ b/arch/arm64/boot/dts/qcom/sdm850-huawei-matebook-e-2019.dts
-@@ -508,7 +508,7 @@ &i2c7 {
+@@ -511,7 +511,7 @@ &i2c7 {
  	status = "okay";
  	clock-frequency = <400000>;
  
@@ -11,7 +11,7 @@ index 1a436e0ac..96d3451da 100644
  		compatible = "huawei,planck-ec";
  		reg = <0x76>;
  
-@@ -600,6 +600,7 @@ aux-bus {
+@@ -603,6 +603,7 @@ aux-bus {
  			panel: panel {
  				compatible = "innolux,p120zdg-bf1";
  				power-supply = <&vlcm_3v3>;

@@ -31,10 +31,10 @@ index dbc571763..236cbbb25 100644
 +obj-$(CONFIG_UCSI_HUAWEI_PLANCK)	+= ucsi_huawei_planck.o
 diff --git a/drivers/usb/typec/ucsi/ucsi_huawei_planck.c b/drivers/usb/typec/ucsi/ucsi_huawei_planck.c
 new file mode 100644
-index 000000000..7651460a4
+index 000000000..a63aa17e7
 --- /dev/null
 +++ b/drivers/usb/typec/ucsi/ucsi_huawei_planck.c
-@@ -0,0 +1,370 @@
+@@ -0,0 +1,368 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Copyright (C) 2024-2025
@@ -161,8 +161,7 @@ index 000000000..7651460a4
 +}
 +
 +static int planck_ec_ucsi_sync_control(struct ucsi *ucsi, u64 command, u32 *cci,
-+				       void *data, size_t data_len,
-+				       void *msg_out, size_t msg_out_size)
++				       void *data, size_t data_len)
 +{
 +	int ret;
 +
@@ -181,8 +180,7 @@ index 000000000..7651460a4
 +		return 0;
 +	}
 +
-+	ret = ucsi_sync_control_common(ucsi, command, cci, data, data_len,
-+				       msg_out, msg_out_size);
++	ret = ucsi_sync_control_common(ucsi, command, cci, data, data_len);
 +	if (ret < 0)
 +		return ret;
 +

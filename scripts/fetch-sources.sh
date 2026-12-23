@@ -20,6 +20,7 @@ safe_recreate_dir "${SOURCE_DIR}"
 log "获取内核 ${LINUX_REF}（固定提交 ${LINUX_COMMIT}）"
 git init --quiet "${KERNEL_DIR}"
 fetched=0
+# shellcheck disable=SC2153 # LINUX_REPO 来自 versions.env，不是 LINUX_REF 的拼写错误。
 for remote_repo in "${LINUX_REPO}" "${LINUX_MIRROR}"; do
   git -C "${KERNEL_DIR}" remote remove origin >/dev/null 2>&1 || true
   git -C "${KERNEL_DIR}" remote add origin "${remote_repo}"
