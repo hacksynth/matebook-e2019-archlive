@@ -1,0 +1,94 @@
+diff --git a/arch/arm64/boot/dts/qcom/sdm850-huawei-matebook-e-2019.dts b/arch/arm64/boot/dts/qcom/sdm850-huawei-matebook-e-2019.dts
+index f53a1b0d4..6d18f2277 100644
+--- a/arch/arm64/boot/dts/qcom/sdm850-huawei-matebook-e-2019.dts
++++ b/arch/arm64/boot/dts/qcom/sdm850-huawei-matebook-e-2019.dts
+@@ -506,7 +506,52 @@ touchscreen: hid@5d {
+ };
+ 
+ &i2c7 {
+-	/* ec@0x76 */
++	status = "okay";
++	clock-frequency = <400000>;
++
++	embedded-controller@76 {
++		compatible = "huawei,planck-ec";
++		reg = <0x76>;
++
++		interrupts-extended = <&tlmm 40 IRQ_TYPE_LEVEL_LOW>;
++
++		pinctrl-0 = <&ec_int_default>;
++		pinctrl-names = "default";
++
++		connector {
++			compatible = "usb-c-connector";
++			power-role = "dual";
++			data-role = "host";
++
++			ports {
++				#address-cells = <1>;
++				#size-cells = <0>;
++
++				port@0 {
++					reg = <0>;
++
++					ucsi0_hs_in: endpoint {
++						remote-endpoint = <&usb_1_dwc3_hs>;
++					};
++				};
++
++				port@1 {
++					reg = <1>;
++
++					ucsi0_ss_in: endpoint {
++						remote-endpoint = <&usb_1_qmpphy_out>;
++					};
++				};
++
++				port@2 {
++					reg = <2>;
++
++					ucsi0_sbu: endpoint {
++					};
++				};
++			};
++		};
++	};
+ };
+ 
+ &i2c10 {
+@@ -773,6 +818,13 @@ i2c5_hid_active: i2c5-hid-active-state {
+ 		bias-pull-up;
+ 	};
+ 
++	ec_int_default: ec-int-default-state {
++		pins = "gpio40";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-disable;
++	};
++
+ 	mode_pin_active: mode-pin-state {
+ 		pins = "gpio79";
+ 		function = "gpio";
+@@ -859,6 +911,10 @@ &usb_1_dwc3 {
+ 	dr_mode = "host";
+ };
+ 
++&usb_1_dwc3_hs {
++	remote-endpoint = <&ucsi0_hs_in>;
++};
++
+ &usb_1_hsphy {
+ 	vdd-supply = <&vdda_usb1_ss_core>;
+ 	vdda-pll-supply = <&vdda_qusb_hs0_1p8>;
+@@ -879,6 +935,10 @@ &usb_1_qmpphy {
+ 	status = "okay";
+ };
+ 
++&usb_1_qmpphy_out {
++	remote-endpoint = <&ucsi0_ss_in>;
++};
++
+ &usb_2 {
+ 	status = "okay";
+ };

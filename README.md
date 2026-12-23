@@ -2,17 +2,18 @@
 
 > **实验性、非官方项目，可能无法启动。** 目标设备为 Snapdragon 850 / AArch64 的 HUAWEI MateBook E 2019（PAK-AL09）。当前已经完成一次真机检测，结果见下文；新增镜像仍应回归测试。请勿把本项目作为唯一生产系统或恢复手段。
 
-本项目在 Ubuntu x86_64 环境中交叉编译 Linux stable 内核，并基于 Arch Linux ARM Generic AArch64 rootfs 构建可启动的 Live 介质。当前配置使用 Linux stable **v7.3.10**，同时生成两个内核变体：
+本项目在 Ubuntu x86_64 环境中交叉编译 Linux stable 内核，并基于 Arch Linux ARM Generic AArch64 rootfs 构建可启动的 Live 介质。当前配置同时跟踪两条内核线：最新 stable **v7.3.10**（默认，`KERNEL_LINE=stable`）与最新 LTS **v6.18.70**（`KERNEL_LINE=lts`）。每条内核线各生成两个内核变体：
 
 | 内核变体 | 内容 |
 |---|---|
-| `stock` | 纯上游 7.3.10 内核与设备树 |
-| `planck` | 应用 `analysis/bios-1.16/patches/` 中的 EC/电池/UCSI/触摸屏/USB 挂起/EC 背光七补丁，并启用 Planck EC、电池、背光、Lid、USB-C UCSI 与 Goodix 触摸屏驱动 |
+| `stock` | 纯上游内核与设备树；LTS 线额外应用 `patches/lts-6.18/0000` 回移 v7.3.10 的 PAK-AL09 上游设备树（6.18 本身不含该机型） |
+| `planck` | 应用 `analysis/bios-1.16/patches/`（LTS 线为 `patches/lts-6.18/`，在 6.18 上重新生成）中的 EC/电池/UCSI/触摸屏/USB 挂起/EC 背光七补丁，并启用 Planck EC、电池、背光、Lid、USB-C UCSI 与 Goodix 触摸屏驱动 |
 
 ## 构建产物
 
-每个内核变体都会生成四个桌面 flavor，因此完整 CI 共生成八个组合。文件名格式为
-`matebook-e2019-archlive-7.3.10-<stock|planck>[-<desktop>]`：
+每个内核变体都会生成四个桌面 flavor，因此完整 CI 共生成十六个组合。文件名格式为
+`matebook-e2019-archlive-7.3.10-<stock|planck>[-<desktop>]`（stable）或
+`matebook-e2019-archlive-6.18.70-lts-<stock|planck>[-<desktop>]`（LTS）：
 
 | flavor | 产物 | 桌面 |
 |---|---|---|
@@ -21,7 +22,7 @@
 | `gnome` | `...-<variant>-gnome.img.zst` / `.iso` | GNOME，`gdm` 自动登录 `live` |
 | `xfce` | `...-<variant>-xfce.img.zst` / `.iso` | XFCE，`lightdm` 自动登录 `live` |
 
-每个变体附带独立的 `SHA256SUMS-stock` 或 `SHA256SUMS-planck`，以及带变体后缀的
+每个变体附带独立的 `SHA256SUMS-stock`、`SHA256SUMS-planck`、`SHA256SUMS-lts-stock` 或 `SHA256SUMS-lts-planck`，以及带变体后缀的
 `BUILD-INFO*.txt`、`SOURCE-LOCK*.env`、`DEVICE-PROFILE*.env`、`packages*.txt`、
 `kernel-*.config`、GPL 源码归档和 ISO El Torito 检查报告。
 
@@ -178,7 +179,7 @@ done
 (cd out && sha256sum --check SHA256SUMS-planck)
 ```
 
-只构建某个变体或桌面时，显式设置 `KERNEL_VARIANT=stock|planck` 与
+只构建某个变体或桌面时，显式设置 `KERNEL_LINE=stable|lts`、`KERNEL_VARIANT=stock|planck` 与
 `LIVE_FLAVOR=minimal|kde|gnome|xfce`。
 
 构建脚本需要 root 执行。不要在不受信任的 fork 上用 sudo 执行。
@@ -196,7 +197,7 @@ done
 
 ```bash
 STRICT_TOOLS=1 bash scripts/validate.sh
-AA64_EFI_PATH=.work/planck/boot/BOOTAA64.EFI KERNEL_VARIANT=planck \
+AA64_EFI_PATH=.work/stable-planck/boot/BOOTAA64.EFI KERNEL_VARIANT=planck \
   STRICT_TOOLS=1 bash scripts/validate.sh
 ```
 
